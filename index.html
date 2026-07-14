@@ -20,7 +20,7 @@
     color: var(--text);
     max-width: 640px;
     margin: 0 auto;
-    padding: 2.5rem 1.5rem;
+    padding: 2.5rem 1.5rem 3rem;
   }
   h1 {
     font-size: 20px;
@@ -107,6 +107,32 @@
     color: var(--text-secondary);
     margin: 0;
   }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  footer h2 {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+    margin: 1rem 0 0.5rem;
+  }
+  footer ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.1rem;
+  }
+  footer li {
+    margin-bottom: 0.3rem;
+  }
+  .version {
+    font-weight: 600;
+    color: var(--text);
+  }
 </style>
 </head>
 <body>
@@ -115,12 +141,12 @@
 
 <div class="row">
   <div class="field">
-    <label for="nome">Nome CS</label>
-    <input type="text" id="nome" placeholder="es. Luca" value="Luca" />
+    <label for="nome">Nome cliente</label>
+    <input type="text" id="nome" placeholder="es. Marco" value="Marco" />
   </div>
   <div class="field">
-    <label for="azienda">Azienda seguita dal CS</label>
-    <input type="text" id="azienda" placeholder="es. Barbabietola" value="Coca" />
+    <label for="azienda">Azienda seguita dal cliente</label>
+    <input type="text" id="azienda" placeholder="es. Vodafone" value="Vodafone" />
   </div>
 </div>
 
@@ -129,74 +155,21 @@
   <p class="output-text" id="output">Scegli un dado.</p>
 </div>
 
-<div class="buttons">
-  <button data-cat="burocratico" class="dice-btn">🎲 Burocratico</button>
-  <button data-cat="inconcludente" class="dice-btn">🎲 Inconcludente</button>
-  <button data-cat="passivo" class="dice-btn">🎲 Passivo aggressivo</button>
-</div>
+<div class="buttons" id="buttons"></div>
+<p class="note" id="combo-note"></p>
 
+<footer>
+  <p><span class="version">v1.1.0</span> — 14 luglio 2026</p>
+
+  <h2>Changelog</h2>
+  <ul>
+    <li><strong>v1.1.0</strong> — Le frasi sono state spostate in un file separato (<code>phrases.js</code>). Aggiunte tre nuove tipologie: Tecnico incomprensibile, Entusiasta vuoto, Filosofico. Aggiunto changelog in fondo alla pagina.</li>
+    <li><strong>v1.0.0</strong> — Prima versione: tre tipologie (Burocratico, Inconcludente, Passivo aggressivo), 100 combinazioni ciascuna, campi nome cliente e azienda.</li>
+  </ul>
+</footer>
+
+<script src="phrases.js"></script>
 <script>
-const parts = {
-  burocratico: {
-    open: [
-      "Gentile {nome},", "La informiamo, {nome}, che", "Ai sensi delle procedure interne,",
-      "In relazione alla sua richiesta,", "La pratica risulta aperta e", "Si comunica che",
-      "Come da regolamento di {azienda},", "La presente per confermare che", "Facendo seguito alla sua istanza,",
-      "In assenza di ulteriori elementi,"
-    ],
-    body: [
-      "la richiesta è stata inoltrata al reparto competente.",
-      "non è prevista una procedura per casi ipotetici.",
-      "verrà valutata secondo i tempi tecnici standard.",
-      "il ticket resta in attesa di autorizzazione superiore.",
-      "occorre attendere l'esito della verifica interna.",
-      "la questione non rientra tra le casistiche gestibili in questa sede.",
-      "si rimanda a quanto previsto dal contratto con {azienda}.",
-      "la pratica sarà riesaminata in sede di revisione periodica.",
-      "non è possibile fornire un riscontro definitivo allo stato attuale.",
-      "si invita a presentare la richiesta tramite modulo apposito."
-    ]
-  },
-  inconcludente: {
-    open: [
-      "Boh, {nome},", "Sinceramente,", "Diciamo che,", "Mah,", "Non saprei dirle, {nome}, ma",
-      "Vedremo,", "Forse,", "In un certo senso,", "Onestamente,", "Chi lo sa,"
-    ],
-    body: [
-      "dipende da troppi fattori.",
-      "potrebbe essere così o anche no.",
-      "non abbiamo elementi per dirlo.",
-      "è difficile dare una risposta netta.",
-      "{azienda} non si è ancora espressa su questo.",
-      "resta tutto un po' in sospeso.",
-      "non è detto che accada davvero.",
-      "è complicato spiegarlo in poche parole.",
-      "meglio non sbilanciarsi troppo.",
-      "la situazione è ancora poco chiara."
-    ]
-  },
-  passivo: {
-    open: [
-      "Che bella domanda, {nome},", "Certo, {nome}, come no,", "Interessante che si preoccupi di questo,",
-      "Wow, che originalità,", "Con tutto l'affetto, {nome},", "Ma certo,",
-      "Capisco la sua ansia, {nome}, ma", "Che pazienza che abbiamo,", "Non si preoccupi, {nome},",
-      "Ammiro la sua fantasia,"
-    ],
-    body: [
-      "peccato che {azienda} non abbia tempo per le ipotesi.",
-      "magari risolviamo prima i problemi veri.",
-      "nessuno l'aveva mai chiesto prima, davvero.",
-      "forse potrebbe aspettare che accada per davvero.",
-      "qui trattiamo fatti, non fantasie.",
-      "{azienda} apprezza la creatività, ma non risponde a domande immaginarie.",
-      "risolviamo prima le urgenze reali, se non le dispiace.",
-      "la pazienza ha un limite, sa.",
-      "magari un giorno le risponderemo con calma.",
-      "intanto continuiamo a lavorare su cose concrete."
-    ]
-  }
-};
-
 function fill(s, nome, azienda) {
   return s.replaceAll('{nome}', nome).replaceAll('{azienda}', azienda);
 }
@@ -204,21 +177,28 @@ function fill(s, nome, azienda) {
 function pick(cat) {
   const nome = document.getElementById('nome').value.trim() || 'gentile cliente';
   const azienda = document.getElementById('azienda').value.trim() || "l'azienda";
-  const p = parts[cat];
+  const p = RESPONSE_BANK[cat];
   const o = fill(p.open[Math.floor(Math.random() * p.open.length)], nome, azienda);
   const b = fill(p.body[Math.floor(Math.random() * p.body.length)], nome, azienda);
   return o + ' ' + b;
 }
 
-const labels = { burocratico: 'Burocratico', inconcludente: 'Inconcludente', passivo: 'Passivo aggressivo' };
-
-document.querySelectorAll('.dice-btn').forEach(btn => {
+// Genera i pulsanti dinamicamente a partire da RESPONSE_BANK,
+// così aggiungere una tipologia in phrases.js basta e avanza.
+const buttonsContainer = document.getElementById('buttons');
+Object.keys(RESPONSE_BANK).forEach(cat => {
+  const btn = document.createElement('button');
+  btn.textContent = '🎲 ' + RESPONSE_BANK[cat].label;
   btn.addEventListener('click', () => {
-    const cat = btn.getAttribute('data-cat');
-    document.getElementById('tag').textContent = labels[cat];
+    document.getElementById('tag').textContent = RESPONSE_BANK[cat].label;
     document.getElementById('output').textContent = pick(cat);
   });
+  buttonsContainer.appendChild(btn);
 });
+
+const numCategories = Object.keys(RESPONSE_BANK).length;
+document.getElementById('combo-note').textContent =
+  numCategories + ' tipologie disponibili, 100 combinazioni ciascuna (10 aperture x 10 corpi).';
 </script>
 
 </body>
