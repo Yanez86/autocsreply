@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generatore di risposte per customer service</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: #ddd9d0;
+    --text: #1a1a1a;
+    --text-secondary: #6b6a66;
+    --accent: #1a1a1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  .row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .field {
+    flex: 1;
+    min-width: 180px;
+  }
+  label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 4px;
+  }
+  input[type="text"] {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--card);
+    color: var(--text);
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .output-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+  .tag {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .output-text {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 0.75rem;
+  }
+  button {
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  button:hover {
+    background: #f0efeb;
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  .note {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>Generatore di risposte per customer service</h1>
+
+<div class="row">
+  <div class="field">
+    <label for="nome">Nome cliente</label>
+    <input type="text" id="nome" placeholder="es. Marco" value="Marco" />
+  </div>
+  <div class="field">
+    <label for="azienda">Azienda seguita dal cliente</label>
+    <input type="text" id="azienda" placeholder="es. Vodafone" value="Vodafone" />
+  </div>
+</div>
+
+<div class="output-box">
+  <span class="tag" id="tag"></span>
+  <p class="output-text" id="output">Scegli un dado.</p>
+</div>
+
+<div class="buttons">
+  <button data-cat="burocratico" class="dice-btn">🎲 Burocratico</button>
+  <button data-cat="inconcludente" class="dice-btn">🎲 Inconcludente</button>
+  <button data-cat="passivo" class="dice-btn">🎲 Passivo aggressivo</button>
+</div>
+<p class="note">100 combinazioni per tipo (10 aperture x 10 corpi).</p>
+
+<script>
+const parts = {
+  burocratico: {
+    open: [
+      "Gentile {nome},", "La informiamo, {nome}, che", "Ai sensi delle procedure interne,",
+      "In relazione alla sua richiesta,", "La pratica risulta aperta e", "Si comunica che",
+      "Come da regolamento di {azienda},", "La presente per confermare che", "Facendo seguito alla sua istanza,",
+      "In assenza di ulteriori elementi,"
+    ],
+    body: [
+      "la richiesta è stata inoltrata al reparto competente.",
+      "non è prevista una procedura per casi ipotetici.",
+      "verrà valutata secondo i tempi tecnici standard.",
+      "il ticket resta in attesa di autorizzazione superiore.",
+      "occorre attendere l'esito della verifica interna.",
+      "la questione non rientra tra le casistiche gestibili in questa sede.",
+      "si rimanda a quanto previsto dal contratto con {azienda}.",
+      "la pratica sarà riesaminata in sede di revisione periodica.",
+      "non è possibile fornire un riscontro definitivo allo stato attuale.",
+      "si invita a presentare la richiesta tramite modulo apposito."
+    ]
+  },
+  inconcludente: {
+    open: [
+      "Boh, {nome},", "Sinceramente,", "Diciamo che,", "Mah,", "Non saprei dirle, {nome}, ma",
+      "Vedremo,", "Forse,", "In un certo senso,", "Onestamente,", "Chi lo sa,"
+    ],
+    body: [
+      "dipende da troppi fattori.",
+      "potrebbe essere così o anche no.",
+      "non abbiamo elementi per dirlo.",
+      "è difficile dare una risposta netta.",
+      "{azienda} non si è ancora espressa su questo.",
+      "resta tutto un po' in sospeso.",
+      "non è detto che accada davvero.",
+      "è complicato spiegarlo in poche parole.",
+      "meglio non sbilanciarsi troppo.",
+      "la situazione è ancora poco chiara."
+    ]
+  },
+  passivo: {
+    open: [
+      "Che bella domanda, {nome},", "Certo, {nome}, come no,", "Interessante che si preoccupi di questo,",
+      "Wow, che originalità,", "Con tutto l'affetto, {nome},", "Ma certo,",
+      "Capisco la sua ansia, {nome}, ma", "Che pazienza che abbiamo,", "Non si preoccupi, {nome},",
+      "Ammiro la sua fantasia,"
+    ],
+    body: [
+      "peccato che {azienda} non abbia tempo per le ipotesi.",
+      "magari risolviamo prima i problemi veri.",
+      "nessuno l'aveva mai chiesto prima, davvero.",
+      "forse potrebbe aspettare che accada per davvero.",
+      "qui trattiamo fatti, non fantasie.",
+      "{azienda} apprezza la creatività, ma non risponde a domande immaginarie.",
+      "risolviamo prima le urgenze reali, se non le dispiace.",
+      "la pazienza ha un limite, sa.",
+      "magari un giorno le risponderemo con calma.",
+      "intanto continuiamo a lavorare su cose concrete."
+    ]
+  }
+};
+
+function fill(s, nome, azienda) {
+  return s.replaceAll('{nome}', nome).replaceAll('{azienda}', azienda);
+}
+
+function pick(cat) {
+  const nome = document.getElementById('nome').value.trim() || 'gentile cliente';
+  const azienda = document.getElementById('azienda').value.trim() || "l'azienda";
+  const p = parts[cat];
+  const o = fill(p.open[Math.floor(Math.random() * p.open.length)], nome, azienda);
+  const b = fill(p.body[Math.floor(Math.random() * p.body.length)], nome, azienda);
+  return o + ' ' + b;
+}
+
+const labels = { burocratico: 'Burocratico', inconcludente: 'Inconcludente', passivo: 'Passivo aggressivo' };
+
+document.querySelectorAll('.dice-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cat = btn.getAttribute('data-cat');
+    document.getElementById('tag').textContent = labels[cat];
+    document.getElementById('output').textContent = pick(cat);
+  });
+});
+</script>
+
+</body>
+</html>
